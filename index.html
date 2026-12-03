@@ -213,13 +213,13 @@
     ];
 
     const FILMS_SERIES_IMAGES = {
-      "films-series-01":"https://alfabetajuega.com/hero/2024/10/picsart_24-10-12_13-26-25-391.jpg?width=1200",
+      "films-series-01":"https://hips.hearstapps.com/hmg-prod/images/el-senor-de-los-anillos-la-comunidad-del-anillo-hobbits-1639851841.jpg?crop=1.00xw%3A0.995xh%3B0%2C0&resize=2048%3A%2A",
       "films-series-02":"https://media.vogue.es/photos/5cc74e78fdc8223f4e1ff458/master/w_1600%2Cc_limit/vogue_news_431181534.jpg",
       "films-series-03":"https://www.looper.com/img/gallery/what-only-true-fans-know-about-breaking-bad/intro-1568234440.jpg",
       "films-series-04":"https://www.grunge.com/img/gallery/dumb-things-in-jurassic-park-everyone-just-ignored/you-cant-get-ancient-dna-out-of-amber-1585181563.jpg",
       "films-series-05":"https://s.afisha.ru/mediastorage/43/7a/9b5fdd205c0943f59c5f8a457a43.jpg",
-      "films-series-06":"https://maximum.fm/uploads/media_news/2019/10/5d99eda20b208784217210.jpg?h=675&il=&output=jpg&q=90&w=1200",
-      "films-series-07":"https://www.aceshowbiz.com/images/still/lion-king-2019-01.jpg",
+      "films-series-06":"https://static.independent.co.uk/s3fs-public/thumbnails/image/2015/09/02/09/maxresdefault.jpg",
+      "films-series-07":"https://lumiere-a.akamaihd.net/v1/images/g_lionking2019_03_17788_753d9ac3.jpeg?region=0%2C0%2C1300%2C730",
       "films-series-08":"https://www.slashfilm.com/img/gallery/every-easter-egg-in-stranger-things-season-4-episode-3/the-remnants-of-the-radio-shack-1653680683.jpg",
       "films-series-09":"https://assets1.cbsnewsstatic.com/hub/i/r/2014/02/15/b136dabb-399f-4fc4-bb9c-339dca559d74/thumbnail/1240x930/79554d339d37974950121039699afecd/leonardo-dicaprio-inception-01.jpg",
       "films-series-10":"https://media.vogue.co.jp/photos/62a17e6e797cbb83bd54ca1e/1%3A1/w_1769%2Ch_1769%2Cc_limit/MCDPIOF_EC004.jpg"
@@ -289,7 +289,7 @@
       $("modeBadge").textContent="🖥 ORGANISATOR";$("hostTag").classList.remove("hidden");
       const list=Object.entries(players),activeQuestionId=game.questionId,answered=list.filter(([id])=>answers[id]?.questionId===activeQuestionId&&!!answers[id]?.answer).length;
       if(game.status==="question"){
-        const q=currentQuestion(),seconds=Math.max(0,Math.ceil(((Number(game.endsAt)||Date.now())-Date.now())/1000)),hostQuestionImage=game.roundId==="films-series"?FILMS_SERIES_IMAGES[q.id]:"",hostImageHtml=hostQuestionImage?`<div class="host-question-image-wrap"><img class="host-question-image" src="${escapeHtml(hostQuestionImage)}" alt="Afbeelding bij vraag ${Number(game.questionIndex)+1}" loading="eager" referrerpolicy="no-referrer" onerror="this.parentElement.remove()"></div>`:"";
+        const q=currentQuestion(),seconds=Math.max(0,Math.ceil(((Number(game.endsAt)||Date.now())-Date.now())/1000)),hostQuestionImage=game.roundId==="films-series"?FILMS_SERIES_IMAGES[q.id]:"",hostImageHtml=hostQuestionImage?`<div class="host-question-image-wrap"><img class="host-question-image" src="${escapeHtml(hostQuestionImage)}" alt="Afbeelding bij vraag ${Number(game.questionIndex)+1}" loading="eager" referrerpolicy="strict-origin-when-cross-origin" onerror="this.parentElement.remove()"></div>`:"";
         setView(`<div class="section-head"><div><div class="eyebrow">Host control room</div><h2>Vraag ${questionProgress()} is bezig</h2></div><span class="pill">LIVE</span></div><section class="card"><div class="row between"><span class="eyebrow">Tijd resterend</span><span class="timer-number" id="hostTimer">${seconds}s</span></div><div class="timer-wrap"><div id="hostTimerBar" class="timer-bar" style="width:${Math.min(100,seconds/(Number(game.durationSeconds)||QUESTION_SECONDS)*100)}%"></div></div>${hostImageHtml}<div class="question-box"><div class="eyebrow">${escapeHtml(q.category)}</div><div class="question">${escapeHtml(q.text)}</div><div class="tiny muted" style="margin-top:13px">${Object.entries(q.options).map(([k,v])=>`${k}: ${escapeHtml(v)}`).join(" · ")}</div></div><div class="host-grid"><div class="stat"><strong>${answered} / ${list.length}</strong><span class="tiny muted">Antwoorden ontvangen</span></div><div class="stat"><strong>${Math.max(0,seconds)}s</strong><span class="tiny muted">Resterende tijd</span></div></div><div class="section"><h3>Wie heeft geantwoord?</h3><div class="player-list">${hostAnswerRowsHtml()}</div></div><button id="endNow" class="secondary wide">Vraag nu afsluiten</button></section>`);
         $("endNow").addEventListener("click",()=>finishQuestion());updateHostTimer();return;
       }

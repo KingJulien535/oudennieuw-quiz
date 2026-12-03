@@ -172,15 +172,27 @@
     }
     async function saveQuizConfig(){if(!requireHost())return;try{await set(ref(db,`${roomRefPath}/quizConfig/questions`),QUIZ_DATA.length?QUIZ_DATA:{__empty:true});await set(ref(db,`${roomRefPath}/quizConfig/remixes`),REMIX_DATA);await set(ref(db,`${roomRefPath}/quizConfig/updatedAt`),Date.now())}catch(e){toast("Opslaan mislukt: "+e.message);throw e}}
     function balanceEstimationOptions(){
-      const targetKeys=["B","D","A","C","B","A","D","C","A","D"];
-      for(let i=0;i<targetKeys.length;i++){
-        const q=QUIZ_DATA.find(item=>item.id==="inschatting-"+String(i+1).padStart(2,"0"));
-        if(!q||!q.options||!q.correctAnswer||!q.options[q.correctAnswer])continue;
-        const old=q.options,correctText=old[q.correctAnswer],distractors=Object.keys(old).filter(key=>key!==q.correctAnswer).map(key=>old[key]),target=targetKeys[i],next={};
-        let index=0;
-        for(const key of ["A","B","C","D"])next[key]=key===target?correctText:distractors[index++];
-        q.options=next;
-        q.correctAnswer=target;
+      const keys=["A","B","C","D"];
+      for(let i=1;i<=10;i++){
+        const q=QUIZ_DATA.find(item=>item.id==="inschatting-"+String(i).padStart(2,"0"));
+        if(!q||!q.options)continue;
+        const entries=keys.map(key=>({key,value:q.options[key]}));
+        const numeric=entries.map(entry=>{
+          const match=String(entry.value??"").match(/-?\d[\d.,]*/);
+          if(!match)return null;
+          let token=match[0];
+          if(token.includes(",")){token=token.replace(/\./g,"").replace(",",".");}
+          else if(/\.\d{3}(?:\.|$)/.test(token)){token=token.replace(/\./g,"");}
+          const value=Number(token);
+          return Number.isFinite(value)?{...entry,number:value}:null;
+        });
+        if(numeric.some(item=>item===null))continue;
+        numeric.sort((a,b)=>a.number-b.number);
+        const ordered={};
+        numeric.forEach((entry,index)=>ordered[keys[index]]=entry.value);
+        q.options=ordered;
+        const correctEntry=numeric.find(entry=>entry.key===q.correctAnswer);
+        if(correctEntry)q.correctAnswer=keys[numeric.indexOf(correctEntry)];
       }
     }
 

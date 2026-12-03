@@ -184,7 +184,9 @@
           if(token.includes(",")){token=token.replace(/\./g,"").replace(",",".");}
           else if(/\.\d{3}(?:\.|$)/.test(token)){token=token.replace(/\./g,"");}
           const value=Number(token);
-          return Number.isFinite(value)?{...entry,number:value}:null;
+          const unit=String(entry.value).toLowerCase();
+          const scale=/miljard|billion/.test(unit)?1000:1;
+          return Number.isFinite(value)?{...entry,number:value*scale}:null;
         });
         if(numeric.some(item=>item===null))continue;
         numeric.sort((a,b)=>a.number-b.number);

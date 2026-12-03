@@ -263,9 +263,9 @@
       try{
         app=initializeApp(FIREBASE_CONFIG);auth=getAuth(app);db=getDatabase(app);
         onAuthStateChanged(auth,async user=>{
-          if(!user){userId=null;myPlayerId=null;if(isHost)renderHostLogin();return}
+          if(!user){userId=null;myPlayerId=null;if(isHost)renderHostLogin();else signInAnonymously(auth).catch(e=>showSetupError("Anonieme aanmelding voor spelers is niet gelukt. Controleer of Anonymous Authentication in Firebase is ingeschakeld. Details: "+e.message));return}
           if(isHost&&user.isAnonymous){await signOut(auth);return}
-          if(!isHost&&!user.isAnonymous){await signOut(auth);await signInAnonymously(auth);return}
+          if(!isHost&&!user.isAnonymous){await signOut(auth);return}
           userId=user.uid;myPlayerId=user.uid;
           onValue(myKickRef(),snap=>{if(snap.exists()){kicked=true;render()}else{kicked=false;render()}});
           onValue(playersRef(),snap=>{players=snap.val()||{};render();maybeFinishWhenAllAnswered()});
@@ -274,7 +274,6 @@
           onValue(gameRef(),snap=>{game=snap.val()||{status:"lobby"};render();clearInterval(timerInterval);if(game.status==="question")timerInterval=setInterval(()=>{if(isHost)updateHostTimer();else updatePlayerTimer()},250);else if(isHost&&game.status==="finalizing")finishQuestion("recovery",true)});
           if(isHost){const s=await get(gameRef());if(!s.exists())await set(gameRef(),{status:"lobby"})}
         });
-        if(!isHost&&!auth.currentUser)signInAnonymously(auth).catch(e=>showSetupError("Anonieme aanmelding voor spelers is niet gelukt. Controleer of Anonymous Authentication in Firebase is ingeschakeld. Details: "+e.message));
         if(isHost&&!auth.currentUser)renderHostLogin();
       }catch(e){showSetupError("Firebase kon niet worden gestart: "+e.message)}
     }

@@ -189,6 +189,7 @@
     function roundInfoCardHtml(round,count,hostMode){
       const unit=round.id==="remix"?"remixes":"vragen";
       const timer=round.timerSeconds===null?"Geen timer":round.timerSeconds+" sec. per vraag";
+      const scoring=["oudnieuw","inschatting","films-series"].includes(round.id)?"Goed = 1 pt, fout = 0 pt":scoring;
       const emoji=round.id==="remix"?"🎧":round.id==="fotos"?"📸":round.id==="wrapped"?"🎵":round.id==="films-series"?"🍿":round.id==="inschatting"?"🔢":round.id==="groepskennis"?"👀":"🥂";
       const waiting=hostMode?"":"<div class=\"notice\">Wacht op de host. De ronde begint zodra de host op ‘Start ronde’ drukt.</div>";
       const action=hostMode?`<button id="beginRoundBtn" class="primary wide" ${count===0?"disabled":""}>Start ronde ${round.number} →</button><button id="backToLobbyBtn" type="button" class="secondary wide" style="margin-top:10px">← Terug</button>`:"";

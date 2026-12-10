@@ -176,20 +176,20 @@
     function questionProgress(){const total=activeQuizQuestions().length;return`${Math.min(total,Math.max(1,(Number(game.questionIndex)||0)+1))} / ${total}`}
     function roundInfoText(round){
       const descriptions={
-        "oudnieuw":"Beantwoord de algemene kennisvragen over Oud & Nieuw. Kies telkens één van de vier antwoorden. Je hebt 60 seconden per vraag en ieder goed antwoord levert 1 punt op.",
+        "oudnieuw":"Beantwoord de algemene kennisvragen over Oud & Nieuw. Kies telkens één van de vier antwoorden.",
         "groepskennis":"Test hoe goed jullie elkaar kennen. Beantwoord de persoonlijke weetjes over de groep zo goed mogelijk. De antwoorden worden waar nodig door de host gecontroleerd.",
         "remix":"Luister naar acht mashups en raad per fragment de twee nummers én artiesten. Er is geen timer: je kunt je antwoorden aanpassen totdat de host het fragment afsluit. Daarna controleert de host de antwoorden; maximaal 4 punten per remix.",
         "fotos":"Herken de foto’s en ontdek wat er achter de beelden schuilgaat. Bekijk de afbeelding goed en geef binnen de tijd je antwoord.",
         "wrapped":"De muzikale finale! Gebruik de Spotify Wrapped-aanwijzingen om de juiste antwoorden te vinden. Let goed op de details.",
-        "inschatting":"Kies bij iedere inschattingsvraag het antwoord dat volgens jou het beste past. Je hebt 60 seconden per vraag. Goed is 1 punt, fout is 0 punten.",
-        "films-series":"Test je kennis van bekende films, series en iconische personages. Kies het juiste antwoord binnen 60 seconden. Elk goed antwoord levert 1 punt op."
+        "inschatting":"Kies bij iedere inschattingsvraag het antwoord dat volgens jou het beste past.",
+        "films-series":"Test je kennis van bekende films, series en iconische personages. Kies het juiste antwoord."
       };
       return descriptions[round.id]||round.subtitle;
     }
     function roundInfoCardHtml(round,count,hostMode){
       const unit=round.id==="remix"?"remixes":"vragen";
       const timer=round.timerSeconds===null?"Geen timer":round.timerSeconds+" sec. per vraag";
-      const scoring=["oudnieuw","inschatting","films-series"].includes(round.id)?"Goed = 1 pt, fout = 0 pt":scoring;
+      const scoring=["oudnieuw","inschatting","films-series"].includes(round.id)?"Goed = 1 pt, fout = 0 pt":round.scoring.replace("Goed antwoord = ","");
       const emoji=round.id==="remix"?"🎧":round.id==="fotos"?"📸":round.id==="wrapped"?"🎵":round.id==="films-series"?"🍿":round.id==="inschatting"?"🔢":round.id==="groepskennis"?"👀":"🥂";
       const waiting=hostMode?"":"<div class=\"notice\">Wacht op de host. De ronde begint zodra de host op ‘Start ronde’ drukt.</div>";
       const action=hostMode?`<button id="beginRoundBtn" class="primary wide" ${count===0?"disabled":""}>Start ronde ${round.number} →</button><button id="backToLobbyBtn" type="button" class="secondary wide" style="margin-top:10px">← Terug</button>`:"";

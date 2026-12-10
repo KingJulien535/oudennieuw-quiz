@@ -126,14 +126,38 @@
     // de oorspronkelijke MP3-bestandsnamen zijn alvast vastgelegd voor de volgende stap.
     function assetPath(path){return path.split("/").map(part=>encodeURIComponent(part)).join("/")}
     let REMIX_DATA = [
-      {id:"remix-01",number:1,title:"Stayin Alive x In Da Club",audio:assetPath("Remix ronde kopie 2/Stayin Alive x In Da Club (Mashup)/Stayin Alive x In Da Club (Mashup).mp3"),songs:[{title:"Stayin' Alive",artist:"Bee Gees"},{title:"In Da Club",artist:"50 Cent"}]},
-      {id:"remix-02",number:2,title:"Gangnam Busters",audio:assetPath("Remix ronde kopie 2/PSY vs Ghostbusters - Gangnam Busters - Mashup by FAROFF/PSY vs Ghostbusters - Gangnam Busters - Mashup by FAROFF.mp3"),songs:[{title:"Ghostbusters",artist:"Ray Parker Jr."},{title:"Gangnam Style",artist:"PSY"}]},
-      {id:"remix-03",number:3,title:"Ice Ice Jean",audio:assetPath("Remix ronde kopie 1/Michael Jackson ft. Vanilla ice-Ice Ice Jean remix/Michael Jackson ft. Vanilla ice-Ice Ice Jean remix.mp3"),songs:[{title:"Ice Ice Baby",artist:"Vanilla Ice"},{title:"Billie Jean",artist:"Michael Jackson"}]},
-      {id:"remix-04",number:4,title:"Happy Mambo No. 5",audio:assetPath("Remix ronde kopie 1/Lou Bega Vs. Pharrel Williams - Happy Mambo no. 5 (Cabox Edit MashUp)/Lou Bega Vs. Pharrel Williams - Happy Mambo no. 5 (Cabox Edit MashUp).mp3"),songs:[{title:"Mambo No. 5",artist:"Lou Bega"},{title:"Happy",artist:"Pharrell Williams"}]},
-      {id:"remix-05",number:5,title:"Roar Thunder",audio:assetPath("Remix ronde kopie 1/Imagine Dragons x Katy Perry Roar Thunder (Mashup Edit)/Imagine Dragons x Katy Perry Roar Thunder (Mashup Edit).mp3"),songs:[{title:"Roar",artist:"Katy Perry"},{title:"Thunder",artist:"Imagine Dragons"}]},
-      {id:"remix-06",number:6,title:"We Found Love x I Gotta Feeling",audio:assetPath("Remix ronde kopie 2/We Found Love x I Gotta Feeling (Mashup)/We Found Love x I Gotta Feeling (Mashup).mp3"),songs:[{title:"We Found Love",artist:"Rihanna"},{title:"I Gotta Feeling",artist:"The Black Eyed Peas"}]},
-      {id:"remix-07",number:7,title:"Rolling In The Black",audio:assetPath("Remix ronde kopie 2/Rolling In The Black - ADELE vs AC DC (Roland NewAge ~ edit♪mashup)/Rolling In The Black - ADELE vs AC DC (Roland NewAge ~ edit♪mashup).mp3"),songs:[{title:"Rolling in the Deep",artist:"Adele"},{title:"Back in Black",artist:"AC/DC"}]},
-      {id:"remix-08",number:8,title:"You're The One That I Want In The Next Episode",audio:assetPath("Remix ronde kopie 1/Dr. Dre feat. Snoop Dogg vs. Grease - You're The One That I Want In The Next Episode mashup/Dr. Dre feat. Snoop Dogg vs. Grease - You're The One That I Want In The Next Episode mashup.mp3"),songs:[{title:"The Next Episode",artist:"Dr. Dre ft. Snoop Dogg"},{title:"You're the One That I Want",artist:"Grease"}]}
+      {id:"remix-01",number:1,title:"In Da Club x Stayin Alive",audio:assetPath("Remix ronde kopie 2/Stayin Alive x In Da Club (Mashup)/Stayin Alive x In Da Club (Mashup).mp3"),songs:[
+        {title:"In Da Club",artist:"50 Cent",titleAliases:["In the Club","In da Klub","In da Clup","In a Club","In Da Clb"],artistAliases:["Fifty Cent","50cent","FiftyCent","50 Cents","Fiddy Cent"]},
+        {title:"Stayin' Alive",artist:"Bee Gees",titleAliases:["Staying Alive","Stayin Alive","Stayin Alife","Staying Alife","Stayin Alivee"],artistAliases:["The Bee Gees","Beegees","B Gees","BGs","Bee Gees Band"]}
+      ]},
+      {id:"remix-02",number:2,title:"Ghostbusters x Gangnam Style",audio:assetPath("Remix ronde kopie 2/PSY vs Ghostbusters - Gangnam Busters - Mashup by FAROFF/PSY vs Ghostbusters - Gangnam Busters - Mashup by FAROFF.mp3"),songs:[
+        {title:"Ghostbusters",artist:"Ray Parker Jr.",titleAliases:["Ghost Busters","Ghost Buster","Ghostbust ers","Ghostbustres","Ghostbustters"],artistAliases:["Ray Parker Junior","Ray Parker","Ray Parker Jnr","Ray Parkar Jr","Ray Parker J."]},
+        {title:"Gangnam Style",artist:"PSY",titleAliases:["Gangnamstyle","Gangnam Stile","Gangnam Styl","Gangnam Stylee","Gangnam Stijl"],artistAliases:["Psy","P S Y","P.S.Y.","Psyy","PSY (K-pop artiest)"]}
+      ]},
+      {id:"remix-03",number:3,title:"Ice Ice Baby x Billie Jean",audio:assetPath("Remix ronde kopie 1/Michael Jackson ft. Vanilla ice-Ice Ice Jean remix/Michael Jackson ft. Vanilla ice-Ice Ice Jean remix.mp3"),songs:[
+        {title:"Ice Ice Baby",artist:"Vanilla Ice",titleAliases:["Ice Ice Babi","Ice Ice Bby","Ice Baby","Ice Ice Babby","Ice Ice Beiby"],artistAliases:["Vanila Ice","Vanillia Ice","Vanilla Ijs","Vanilla","Vannila Ice"]},
+        {title:"Billie Jean",artist:"Michael Jackson",titleAliases:["Billy Jean","Billie Gene","Billy Gene","Billie Jeen","Billie Jéan"],artistAliases:["Micheal Jackson","Michael Jacks(on)","M. Jackson","MJ","Mike Jackson"]}
+      ]},
+      {id:"remix-04",number:4,title:"Mambo No. 5 x Happy",audio:assetPath("Remix ronde kopie 1/Lou Bega Vs. Pharrel Williams - Happy Mambo no. 5 (Cabox Edit MashUp)/Lou Bega Vs. Pharrel Williams - Happy Mambo no. 5 (Cabox Edit MashUp).mp3"),songs:[
+        {title:"Mambo No. 5",artist:"Lou Bega",titleAliases:["Mambo Number 5","Mambo Number Five","Mambo #5","Mambo nr 5","Mambo Nummer 5"],artistAliases:["Lou Begga","Lou Begaah","Lou Bege","Louis Bega","Loo Bega"]},
+        {title:"Happy",artist:"Pharrell Williams",titleAliases:["Hapy","Happey","Happie","Happe","Hapy Song"],artistAliases:["Pharrell","Pharrel Williams","Pharell Williams","Pharrell Willams","Pharell"]}
+      ]},
+      {id:"remix-05",number:5,title:"Thunder x Roar",audio:assetPath("Remix ronde kopie 1/Imagine Dragons x Katy Perry Roar Thunder (Mashup Edit)/Imagine Dragons x Katy Perry Roar Thunder (Mashup Edit).mp3"),songs:[
+        {title:"Thunder",artist:"Imagine Dragons",titleAliases:["Thundar","Thuner","Thunderr","Thundur","Thunnder"],artistAliases:["Imagine Dragon","Imagene Dragons","Imagin Dragons","Imagine Dragens","I.D."]},
+        {title:"Roar",artist:"Katy Perry",titleAliases:["Rorr","Roarr","Rore","Roarrr","Roor"],artistAliases:["Katie Perry","Kati Perry","Katy Peri","Katy Pery","K Perry"]}
+      ]},
+      {id:"remix-06",number:6,title:"We Found Love x I Gotta Feeling",audio:assetPath("Remix ronde kopie 2/We Found Love x I Gotta Feeling (Mashup)/We Found Love x I Gotta Feeling (Mashup).mp3"),songs:[
+        {title:"We Found Love",artist:"Rihanna",titleAliases:["We Foundluv","We Found Luv","We Fount Love","We Found Lov","We Found Loved"],artistAliases:["Rihana","Rhianna","Rianna","Rihhana","Rhi"]},
+        {title:"I Gotta Feeling",artist:"The Black Eyed Peas",titleAliases:["I Got a Feeling","I Gotta Feelin","I Gotta Feelling","I Got A Feelin","I Gota Feeling"],artistAliases:["Black Eyed Peas","Blackeyed Peas","BEP","Black Eyes Peas","Black Eyed Peaz"]}
+      ]},
+      {id:"remix-07",number:7,title:"Back in Black x Rolling in the Deep",audio:assetPath("Remix ronde kopie 2/Rolling In The Black - ADELE vs AC DC (Roland NewAge ~ edit♪mashup)/Rolling In The Black - ADELE vs AC DC (Roland NewAge ~ edit♪mashup).mp3"),songs:[
+        {title:"Back in Black",artist:"AC/DC",titleAliases:["Back in Blac","Back in Blak","Back n Black","Back in the Black","Back in Blackk"],artistAliases:["ACDC","AC DC","A.C.D.C.","AC-DC","Acca Dacca"]},
+        {title:"Rolling in the Deep",artist:"Adele",titleAliases:["Rolling In Deep","Rollin in the Deep","Rolling in da Deep","Rolling in the Deap","Rolling in the Deeb"],artistAliases:["Adelle","Adèle","Adell","Adela","A. D."]}
+      ]},
+      {id:"remix-08",number:8,title:"The Next Episode x You're the One That I Want",audio:assetPath("Remix ronde kopie 1/Dr. Dre feat. Snoop Dogg vs. Grease - You're The One That I Want In The Next Episode mashup/Dr. Dre feat. Snoop Dogg vs. Grease - You're The One That I Want In The Next Episode mashup.mp3"),songs:[
+        {title:"The Next Episode",artist:"Dr. Dre ft. Snoop Dogg",titleAliases:["Next Episode","The Next Epsiode","The Next Episod","Next Episod","The Nex Episode"],artistAliases:["Dr Dre","Doctor Dre","Dre","Snoop Dogg","Dr Dre & Snoop Dogg","Dr. Dre feat Snoop Dogg"]},
+        {title:"You're the One That I Want",artist:"John Travolta & Olivia Newton-John",titleAliases:["You Are the One That I Want","Your the One That I Want","You're the One I Want","The One That I Want","Youre The One That I Want"],artistAliases:["John Travolta","Olivia Newton-John","Olivia Newton John","Travolta & Newton-John","Grease","John Travolta and Olivia Newton-John"]}
+      ]}
     ];
   </script>
 
@@ -388,7 +412,21 @@
     function updatePlayerTimer(){if(game.status!=="question")return;const deadline=Number(game.endsAt)||Date.now(),seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000)),t=$("playerTimer"),bar=$("playerTimerBar");if(t)t.textContent=`${seconds}s`;if(bar)bar.style.width=`${Math.min(100,seconds/(Number(game.durationSeconds)||QUESTION_SECONDS)*100)}%`}
     function remixAnswerText(answer,key){return String(answer?.[key]||"").trim()}
     function normalizedRemixText(value){return String(value||"").toLocaleLowerCase("nl").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()}
-    function remixFieldMatches(answerValue,correctValue){return !!normalizedRemixText(answerValue)&&normalizedRemixText(answerValue)===normalizedRemixText(correctValue)}
+    function remixEditDistance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let diagonal=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const above=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,diagonal+(a[i-1]===b[j-1]?0:1));diagonal=above}}return row[b.length]}
+    function remixFieldMatches(answerValue,correctValue,aliases=[]){
+      const answer=normalizedRemixText(answerValue);if(!answer)return false;
+      const candidates=[correctValue,...aliases].map(normalizedRemixText).filter(Boolean);
+      if(candidates.includes(answer))return true;
+      const compactAnswer=answer.replace(/ /g,"");
+      if(compactAnswer.length<5)return false;
+      return candidates.some(candidate=>{
+        const compactCandidate=candidate.replace(/ /g,"");
+        if(compactCandidate.length<5)return false;
+        const maxEdits=compactCandidate.length>=12?2:1;
+        if(Math.abs(compactAnswer.length-compactCandidate.length)>maxEdits)return false;
+        return remixEditDistance(compactAnswer,compactCandidate)<=maxEdits;
+      });
+    }
     function renderRemixHostQuestion(){
       const remix=currentQuestion(),submitted=Object.values(answers).filter(a=>a?.questionId===remix.id&&["song1","artist1","song2","artist2"].some(k=>String(a[k]||"").trim())).length;
       setView(`<section class="hero"><div class="eyebrow">Host control room · Ronde 3</div><h1>Remix ${remix.number} van 8</h1><p class="lead">Speel de mashup hier af. Spelers vullen ondertussen de twee nummers en artiesten in. Er is geen timer; jij sluit de remix af wanneer iedereen klaar is.</p></section><section class="card"><div class="section-head"><h2>🎧 Audiofragment afspelen</h2><span class="pill">Alleen host</span></div><div class="remix-audio-wrap"><audio id="remixHostAudio" data-remix-id="${escapeHtml(remix.id)}" class="remix-audio" controls preload="metadata" src="${escapeHtml(remix.audio)}">Je browser ondersteunt geen audio.</audio><button id="remixPlayBtn" type="button" class="secondary wide remix-play-button">▶ Afspelen</button></div><div class="host-grid"><div class="stat"><strong id="remixSubmittedCount">${submitted} / ${Object.keys(players).length}</strong><span class="tiny muted">Spelers met antwoorden</span></div><div class="stat"><strong id="remixPlayerCount">${Object.keys(players).length}</strong><span class="tiny muted">Spelers in de quiz</span></div></div><div class="notice" style="margin-top:14px">Sluit de remix als iedereen klaar is. Daarna zie je de antwoorden en de twee foto's per mashup op dit hostscherm.</div><button id="closeRemixBtn" class="primary wide" style="margin-top:16px">Antwoorden sluiten en nakijken →</button></section>`);
@@ -401,8 +439,8 @@
     function renderRemixHostReview(){
       const remix=currentQuestion(),ids=Object.keys(players);
       const playerCards=ids.map(id=>{
-        const p=players[id],a=answers[id]?.questionId===remix.id?answers[id]:{},fields=[["song1","Nummer 1",remix.songs[0].title],["artist1","Artiest 1",remix.songs[0].artist],["song2","Nummer 2",remix.songs[1].title],["artist2","Artiest 2",remix.songs[1].artist]];
-        const checks=fields.map(([key,label,correct])=>{const value=remixAnswerText(a,key),checked=remixFieldMatches(value,correct);return`<label><input type="checkbox" data-remix-score-player="${escapeHtml(id)}" data-remix-score-field="${key}" ${checked?"checked":""}> ${label} goed (+1)</label>`}).join("");
+        const p=players[id],a=answers[id]?.questionId===remix.id?answers[id]:{},fields=[["song1","Nummer 1",remix.songs[0].title,remix.songs[0].titleAliases],["artist1","Artiest 1",remix.songs[0].artist,remix.songs[0].artistAliases],["song2","Nummer 2",remix.songs[1].title,remix.songs[1].titleAliases],["artist2","Artiest 2",remix.songs[1].artist,remix.songs[1].artistAliases]];
+        const checks=fields.map(([key,label,correct,aliases])=>{const value=remixAnswerText(a,key),checked=remixFieldMatches(value,correct,aliases);return`<label><input type="checkbox" data-remix-score-player="${escapeHtml(id)}" data-remix-score-field="${key}" ${checked?"checked":""}> ${label} goed (+1)</label>`}).join("");
         const submitted=!!a.submittedAt;
         return`<article class="remix-review-player"><div class="row between"><strong>${escapeHtml(p.name||"Speler")}</strong><span class="pill">${submitted?"Antwoorden opgeslagen":"Geen antwoorden"}</span></div><div class="remix-field-result" style="margin-top:10px"><div><strong>Nummer 1:</strong> ${escapeHtml(a.song1||"—")} <span class="tiny muted">· goed: ${escapeHtml(remix.songs[0].title)}</span></div><div><strong>Artiest 1:</strong> ${escapeHtml(a.artist1||"—")} <span class="tiny muted">· goed: ${escapeHtml(remix.songs[0].artist)}</span></div><div><strong>Nummer 2:</strong> ${escapeHtml(a.song2||"—")} <span class="tiny muted">· goed: ${escapeHtml(remix.songs[1].title)}</span></div><div><strong>Artiest 2:</strong> ${escapeHtml(a.artist2||"—")} <span class="tiny muted">· goed: ${escapeHtml(remix.songs[1].artist)}</span></div></div><div class="remix-score-checks">${checks}</div><div class="tiny muted" style="margin-top:8px">Vink aan wat goed is. Je kunt de automatische suggesties aanpassen. Maximaal 4 punten.</div></article>`;
       }).join("");

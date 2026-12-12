@@ -110,6 +110,7 @@
       {id:"films-series",number:7,title:"Films & Series 🍿",subtitle:"Bekende films, series en filmweetjes",kind:"multiple-choice",timerSeconds:60,timerLabel:"60 seconden per vraag",status:"active",scoring:"Goed antwoord = 1 punt · fout antwoord = 0 punten"}
     ];
     const ACTIVE_ROUND_ID = "oudnieuw";
+    const DEMO_ROUND_IDS = ["oudnieuw","remix","inschatting","films-series"];
     const ACTIVE_ROUND = QUIZ_ROUNDS.find(round=>round.id===ACTIVE_ROUND_ID);
 
     let lastCelebratedQuestionId = null;
@@ -200,7 +201,9 @@
     let timerInterval=null,finalizing=false,toastTimer=null;
     const roomRef=()=>ref(db,roomRefPath),playersRef=()=>ref(db,`${roomRefPath}/players`),gameRef=()=>ref(db,`${roomRefPath}/game`),answersRef=()=>ref(db,`${roomRefPath}/answers`),kicksRef=()=>ref(db,`${roomRefPath}/kicks`),myKickRef=()=>ref(db,`${roomRefPath}/kicks/${myPlayerId}`),quizConfigRef=()=>ref(db,`${roomRefPath}/quizConfig`);
     function roundQuestionCount(roundId){return roundId==="remix"?REMIX_DATA.length:QUIZ_DATA.filter(q=>q.roundId===roundId).length}
-    function activeQuizQuestions(){const roundId=game.roundId||ACTIVE_ROUND_ID;return roundId==="remix"?REMIX_DATA:QUIZ_DATA.filter(q=>q.roundId===roundId)}
+    function demoQuestionsForRound(roundId){if(roundId==="remix")return REMIX_DATA.length?[REMIX_DATA[0]]:[];const q=QUIZ_DATA.find(item=>item.roundId===roundId);return q?[q]:[]}
+    function questionsForRound(roundId,mode=game.playMode||"full"){if(mode==="demo")return demoQuestionsForRound(roundId);return roundId==="remix"?REMIX_DATA:QUIZ_DATA.filter(q=>q.roundId===roundId)}
+    function activeQuizQuestions(){const roundId=game.roundId||ACTIVE_ROUND_ID;return questionsForRound(roundId,game.playMode||"full")}
     function currentQuestion(){const active=activeQuizQuestions();return active.find(q=>q.id===game.questionId)||active[Number(game.questionIndex)||0]||active[0]}
     function publicQuestion(q){return{id:q.id,type:q.type,roundId:q.roundId||ACTIVE_ROUND_ID,category:q.category,text:q.text,options:q.options}}
     function questionProgress(){const total=activeQuizQuestions().length;return`${Math.min(total,Math.max(1,(Number(game.questionIndex)||0)+1))} / ${total}`}
@@ -358,7 +361,7 @@
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${size+8} ${size+8}" role="img" aria-label="QR-code om mee te doen"><rect x="-4" y="-4" width="${size+8}" height="${size+8}" fill="#fff"/><path d="${path}" fill="#171329"/></svg>`;
     }
     function playerAvatar(id){const p=players[id]||{};return avatarSvg(Number.isInteger(p.avatar)?p.avatar:0)}
-    function orderedPlayers(){return Object.entries(players).map(([id,p])=>({id,...p})).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||String(a.name||"").localeCompare(String(b.name||""),"nl"))}
+    function orderedPlayers(){return Object.entries(players).map(([id,p])=>({id,...p,score:game.playMode==="demo"?(Number(p.demoScore)||0):(Number(p.score)||0)})).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||String(a.name||"").localeCompare(String(b.name||""),"nl"))}
     function setView(html){$("appContent").innerHTML=html;$("appContent").classList.remove("hidden");$("loading").classList.add("hidden")}
     function avatarGrid(){return `<div class="avatar-grid">${AVATARS.map((a,i)=>`<button class="avatar-choice ${selectedAvatar===i?"selected":""}" data-avatar="${i}" type="button">${avatarSvg(i)}<span>${a.name}</span></button>`).join("")}</div>`}
     function render(){if(!userId){if(isHost)renderHostLogin();return}if(isHost&&game.status==="question"&&game.roundId==="remix"&&$("remixHostAudio")&&$("remixHostAudio").dataset.remixId===currentQuestion().id){const remix=currentQuestion(),submitted=Object.values(answers).filter(a=>a?.questionId===remix.id&&["song1","artist1","song2","artist2"].some(k=>String(a[k]||"").trim())).length;$("remixSubmittedCount").textContent=`${submitted} / ${Object.keys(players).length}`;$("remixPlayerCount").textContent=String(Object.keys(players).length);return}if(isHost)renderHost();else if(kicked)renderKicked();else renderPlayer()}
@@ -402,7 +405,7 @@
         $("joinBtn").addEventListener("click",joinGame);return;
       }
       if(game.status==="round-intro"){
-        const round=QUIZ_ROUNDS.find(r=>r.id===game.roundId)||QUIZ_ROUNDS[0],count=roundQuestionCount(round.id);
+        const round=QUIZ_ROUNDS.find(r=>r.id===game.roundId)||QUIZ_ROUNDS[0],count=game.playMode==="demo"?demoQuestionsForRound(round.id).length:roundQuestionCount(round.id);
         setView(roundInfoCardHtml(round,count,false));return;
       }
       if(game.status==="question"&&game.roundId==="remix"){renderRemixPlayerQuestion();return}
@@ -486,7 +489,7 @@
       $("modeBadge").textContent="🖥 ORGANISATOR";$("hostTag").classList.remove("hidden");
       const list=Object.entries(players),activeQuestionId=game.questionId,answered=list.filter(([id])=>answers[id]?.questionId===activeQuestionId&&!!answers[id]?.answer).length;
       if(game.status==="round-intro"){
-        const round=QUIZ_ROUNDS.find(r=>r.id===game.roundId)||QUIZ_ROUNDS[0],count=roundQuestionCount(round.id);
+        const round=QUIZ_ROUNDS.find(r=>r.id===game.roundId)||QUIZ_ROUNDS[0],count=game.playMode==="demo"?demoQuestionsForRound(round.id).length:roundQuestionCount(round.id);
         setView(roundInfoCardHtml(round,count,true));
         const begin=$("beginRoundBtn");if(begin)begin.addEventListener("click",()=>startQuestion(0,round.id));const back=$("backToLobbyBtn");if(back)back.addEventListener("click",returnToLobby);return;
       }
@@ -509,28 +512,34 @@
         $("nextQuestionBtn").addEventListener("click",()=>isLast?(isSingle?returnToLobby():nextRound?showRoundIntro(nextRound.id):showFinalResults()):startQuestion(Number(game.questionIndex)+1));return;
       }
       if(game.status==="finished"){setView(`<section class="hero"><div class="eyebrow">Quiz afgerond</div><h1>De quizkampioen is bekend! 🎉</h1><p class="lead">Alle zeven rondes zijn gespeeld. Dit is de definitieve eindstand.</p></section>${finalPodiumHtml()}<section class="card section"><button id="backToLobbyBtn" class="primary wide">Terug naar lobby</button></section>${hostEditorHtml()}`);$("backToLobbyBtn").addEventListener("click",returnToLobby);bindHostEditor();restoreEditorDraft(editorDraft);return}
-      setView(`<section class="hero"><div class="eyebrow">Organisator · Hostscherm</div><h1>Welkom bij de quiz! 🎉</h1><p class="lead">Bereid hieronder alle onderdelen voor. De spelers kunnen via de spelerslink deelnemen.</p></section><div class="host-grid"><section class="card"><div class="section-head"><div><h2>Spelerslobby</h2><div class="tiny muted">Roomcode: <strong>${ROOM_CODE}</strong></div></div><span class="pill">${list.length} online</span></div><div class="player-list">${playerRowsHtml(true)}</div><div class="notice" style="margin-top:15px">Deel de gewone website-link met spelers. Jouw hostlink eindigt op <strong>?host=true</strong>.</div><div class="notice" style="margin-top:10px">UID van je hostaccount: <strong style="word-break:break-all">${escapeHtml(userId||"")}</strong><br>Koppel deze UID eenmalig aan HOST_UID en aan je Firebase Database Rules. ${userId===HOST_UID?"Host is geautoriseerd.":"Host is nog niet geautoriseerd; stel HOST_UID en de Rules eerst in."}</div></section><section class="card stack"><div class="join-qr-panel"><h3>Scan en doe mee!</h3><div class="join-qr-code">${qrCodeSvg(playerJoinUrl())}</div><p>Open de camera van je telefoon<br>en scan de code.</p></div><div class="stat"><strong>${list.length}</strong><span class="tiny muted">Spelers in de lobby</span></div><button id="startQuestion" class="primary wide" ${list.length===0||!QUIZ_DATA.some(q=>q.roundId==="oudnieuw")?"disabled":""}>Start volledige pubquiz →</button><button id="resetRoom" class="ghost wide">Lobby opnieuw instellen</button></section></div><section class="card section"><div class="section-head"><div><div class="eyebrow">Pubquiz</div><h2>Overzicht quizavond</h2><p class="tiny muted">Alle zeven onderdelen staan in de afgesproken volgorde.</p></div><span class="pill">7 onderdelen</span></div>${roundOverviewHtml()}</section>${hostEditorHtml()}`);
-      $("startQuestion").addEventListener("click",()=>showRoundIntro("oudnieuw","full"));document.querySelectorAll("[data-start-round]").forEach(button=>button.addEventListener("click",()=>{if(!button.disabled)showRoundIntro(button.dataset.startRound,"single")}));$("resetRoom").addEventListener("click",resetRoom);bindRemovePlayerButtons();bindHostEditor();restoreEditorDraft(editorDraft);
+      setView(`<section class="hero"><div class="eyebrow">Organisator · Hostscherm</div><h1>Welkom bij de quiz! 🎉</h1><p class="lead">Bereid hieronder alle onderdelen voor. De spelers kunnen via de spelerslink deelnemen.</p></section><div class="host-grid"><section class="card"><div class="section-head"><div><h2>Spelerslobby</h2><div class="tiny muted">Roomcode: <strong>${ROOM_CODE}</strong></div></div><span class="pill">${list.length} online</span></div><div class="player-list">${playerRowsHtml(true)}</div><div class="notice" style="margin-top:15px">Deel de gewone website-link met spelers. Jouw hostlink eindigt op <strong>?host=true</strong>.</div><div class="notice" style="margin-top:10px">UID van je hostaccount: <strong style="word-break:break-all">${escapeHtml(userId||"")}</strong><br>Koppel deze UID eenmalig aan HOST_UID en aan je Firebase Database Rules. ${userId===HOST_UID?"Host is geautoriseerd.":"Host is nog niet geautoriseerd; stel HOST_UID en de Rules eerst in."}</div></section><section class="card stack"><div class="join-qr-panel"><h3>Scan en doe mee!</h3><div class="join-qr-code">${qrCodeSvg(playerJoinUrl())}</div><p>Open de camera van je telefoon<br>en scan de code.</p></div><div class="stat"><strong>${list.length}</strong><span class="tiny muted">Spelers in de lobby</span></div><button id="startQuestion" class="primary wide" ${list.length===0||!QUIZ_DATA.some(q=>q.roundId==="oudnieuw")?"disabled":""}>Start volledige pubquiz →</button><button id="startDemo" class="secondary wide" ${list.length===0?"disabled":""}>Start demo-pubquiz →</button><div class="tiny muted" style="text-align:center">Vier korte onderdelen · één vraag per werkende categorie · aparte demoscores</div><button id="resetRoom" class="ghost wide">Lobby opnieuw instellen</button></section></div><section class="card section"><div class="section-head"><div><div class="eyebrow">Pubquiz</div><h2>Overzicht quizavond</h2><p class="tiny muted">Alle zeven onderdelen staan in de afgesproken volgorde.</p></div><span class="pill">7 onderdelen</span></div>${roundOverviewHtml()}</section>${hostEditorHtml()}`);
+      $("startQuestion").addEventListener("click",()=>showRoundIntro("oudnieuw","full"));$("startDemo").addEventListener("click",startDemoQuiz);document.querySelectorAll("[data-start-round]").forEach(button=>button.addEventListener("click",()=>{if(!button.disabled)showRoundIntro(button.dataset.startRound,"single")}));$("resetRoom").addEventListener("click",resetRoom);bindRemovePlayerButtons();bindHostEditor();restoreEditorDraft(editorDraft);
     }
     function hostAnswerRowsHtml(showAnswer=false){
       const ids=Object.keys(players);if(!ids.length)return'<div class="empty">Er zijn nog geen spelers.</div>';const q=currentQuestion();
       return ids.map(id=>{const p=players[id],raw=answers[id],a=raw?.questionId===q.id?raw:null;return`<div class="player-row"><div class="avatar">${avatarSvg(p.avatar||0)}</div><div class="name">${escapeHtml(p.name||"Speler")}</div>${a?`<span class="pill">${showAnswer?`${escapeHtml(a.answer)} · ${a.answer===q.correctAnswer?"Goed":"Fout"}`:"✓ Ingestuurd"}</span>`:'<span class="tiny muted">Geen antwoord</span>'}</div>`}).join("");
     }
-    function nextPlayableRound(currentId){const current=QUIZ_ROUNDS.findIndex(r=>r.id===currentId);return QUIZ_ROUNDS.slice(current+1).find(r=>roundQuestionCount(r.id)>0)||null}
-    async function showRoundIntro(roundId,playMode=null){if(!requireHost())return;const round=QUIZ_ROUNDS.find(r=>r.id===roundId);if(!round||roundQuestionCount(roundId)===0)return toast("Deze ronde is nog niet klaar om te spelen.");const mode=playMode||game.playMode||"full";try{await remove(answersRef());await set(gameRef(),{status:"round-intro",roundId,roundNumber:round.number,playMode:mode,startedAt:null,endsAt:null});toast(mode==="single"?`${round.title} staat klaar!`:`Ronde ${round.number} staat klaar!`)}catch(e){toast("Ronde klaarzetten mislukt: "+e.message)}}
+    function nextPlayableRound(currentId){if(game.playMode==="demo"){const index=DEMO_ROUND_IDS.indexOf(currentId),nextId=DEMO_ROUND_IDS[index+1];return QUIZ_ROUNDS.find(r=>r.id===nextId)||null}const current=QUIZ_ROUNDS.findIndex(r=>r.id===currentId);return QUIZ_ROUNDS.slice(current+1).find(r=>roundQuestionCount(r.id)>0)||null}
+    async function startDemoQuiz(){
+      if(!requireHost())return;
+      if(!Object.keys(players).length)return toast("Wacht tot er minimaal één speler meedoet.");
+      if(DEMO_ROUND_IDS.some(id=>demoQuestionsForRound(id).length===0))return toast("De demo kan nog niet starten: een of meer voorbeeldvragen ontbreken.");
+      try{const updates={};for(const id of Object.keys(players)){updates[`${roomRefPath}/players/${id}/demoScore`]=0;updates[`${roomRefPath}/players/${id}/demoScoredQuestions`]=null}await update(ref(db),updates);await remove(answersRef());const first=QUIZ_ROUNDS.find(r=>r.id===DEMO_ROUND_IDS[0]);await set(gameRef(),{status:"round-intro",roundId:first.id,roundNumber:first.number,playMode:"demo",startedAt:null,endsAt:null});toast("De demo-pubquiz staat klaar!")}catch(e){toast("Demo starten mislukt: "+e.message)}
+    }
+    async function showRoundIntro(roundId,playMode=null){if(!requireHost())return;const round=QUIZ_ROUNDS.find(r=>r.id===roundId),mode=playMode||game.playMode||"full";if(!round||questionsForRound(roundId,mode).length===0)return toast("Deze ronde is nog niet klaar om te spelen.");try{await remove(answersRef());await set(gameRef(),{status:"round-intro",roundId,roundNumber:round.number,playMode:mode,startedAt:null,endsAt:null});toast(mode==="single"?`${round.title} staat klaar!`:mode==="demo"?"Demo-onderdeel staat klaar!":`Ronde ${round.number} staat klaar!`)}catch(e){toast("Ronde klaarzetten mislukt: "+e.message)}}
     async function closeRemixForReview(){if(!requireHost()||game.status!=="question"||game.roundId!=="remix")return;try{await update(gameRef(),{status:"remix-review",reviewStartedAt:Date.now(),remixScored:false});toast("Antwoorden gesloten. Je kunt nu nakijken.")}catch(e){toast("Afsluiten mislukt: "+e.message)}}
     async function applyRemixScores(){
       if(!requireHost()||game.status!=="remix-review")return;
       if(game.remixScored)return toast("De scores voor deze remix zijn al opgeslagen.");
-      const remix=currentQuestion(),ids=Object.keys(players),checks=[...document.querySelectorAll("[data-remix-score-player]")];
+      const remix=currentQuestion(),ids=Object.keys(players),checks=[...document.querySelectorAll("[data-remix-score-player]")],scoreField=game.playMode==="demo"?"demoScore":"score",scoredField=game.playMode==="demo"?"demoScoredQuestions":"scoredQuestions";
       try{
         for(const id of ids){
           const earned=checks.filter(el=>el.dataset.remixScorePlayer===id&&el.checked).length;
           await runTransaction(ref(db,`${roomRefPath}/players/${id}`),current=>{
             if(!current)return;
-            const scored=current.scoredQuestions||{},scoreKey=`remix-${remix.id}`;
+            const scored=current[scoredField]||{},scoreKey=`remix-${remix.id}`;
             if(scored[scoreKey])return;
-            return{...current,score:(Number(current.score)||0)+earned,scoredQuestions:{...scored,[scoreKey]:true}};
+            return{...current,[scoreField]:(Number(current[scoreField])||0)+earned,[scoredField]:{...scored,[scoreKey]:true}};
           });
         }
         await update(gameRef(),{status:"results",remixScored:true,remixScoredAt:Date.now()});
@@ -539,10 +548,10 @@
     }
     async function returnToLobby(){if(!requireHost())return;try{await remove(answersRef());await set(gameRef(),{status:"lobby"});finalizing=false;toast("Terug in de lobby. De scores zijn behouden.")}catch(e){toast("Teruggaan naar de lobby mislukt: "+e.message)}}
     async function startQuestion(index=0,roundId=null){
-      if(!requireHost())return;if(!Object.keys(players).length)return toast("Wacht tot er minimaal één speler meedoet.");const targetRoundId=roundId||game.roundId||ACTIVE_ROUND_ID,active=targetRoundId==="remix"?REMIX_DATA:QUIZ_DATA.filter(q=>q.roundId===targetRoundId);if(index<0||index>=active.length)return;
+      if(!requireHost())return;if(!Object.keys(players).length)return toast("Wacht tot er minimaal één speler meedoet.");const targetRoundId=roundId||game.roundId||ACTIVE_ROUND_ID,playMode=game.playMode||"full",active=questionsForRound(targetRoundId,playMode);if(index<0||index>=active.length)return;
       try{
         await remove(answersRef());finalizing=false;const q=active[index];
-        const playMode=game.playMode||"full";if(targetRoundId==="remix"){await set(gameRef(),{status:"question",roundId:targetRoundId,playMode,questionId:q.id,questionIndex:index,startedAt:Date.now(),endsAt:null,durationSeconds:null,remixScored:false});toast(`Remix ${index+1} van ${active.length} is gestart!`);return}
+        if(targetRoundId==="remix"){await set(gameRef(),{status:"question",roundId:targetRoundId,playMode,questionId:q.id,questionIndex:index,startedAt:Date.now(),endsAt:null,durationSeconds:null,remixScored:false});toast(`Remix ${index+1} van ${active.length} is gestart!`);return}
         const seconds=Number(q.seconds)||QUESTION_SECONDS;await set(gameRef(),{status:"question",roundId:targetRoundId,playMode,question:publicQuestion(q),questionId:q.id,questionIndex:index,startedAt:Date.now(),endsAt:Date.now()+seconds*1000,durationSeconds:seconds});toast(`Vraag ${index+1} van ${active.length} is gestart!`)
       }catch(e){toast("Starten mislukt: "+e.message)}
     }
@@ -552,7 +561,8 @@
         if(!q)throw new Error("De huidige vraag kon niet worden gevonden.");
         if(game.status==="question"){const claim=await runTransaction(gameRef(),current=>{if(!current||current.status!=="question")return;return{...current,status:"finalizing",finalizingAt:Date.now(),finalizingBy:userId}});if(!claim.committed){const latest=claim.snapshot.val();if(!latest||latest.status!=="finalizing")return}}
         const[playersSnap,answersSnap]=await Promise.all([get(playersRef()),get(answersRef())]),latestPlayers=playersSnap.val()||{},latestAnswers=answersSnap.val()||{};
-        for(const[id,player]of Object.entries(latestPlayers)){const answer=latestAnswers[id],earned=answer&&answer.questionId===q.id&&answer.answer===q.correctAnswer?(Number(q.points)||1):0;await runTransaction(ref(db,`${roomRefPath}/players/${id}`),current=>{if(!current)return;const scored=current.scoredQuestions||{};if(scored[q.id])return;return{...current,score:(Number(current.score)||0)+earned,scoredQuestions:{...scored,[q.id]:true}}})}
+        const scoreField=game.playMode==="demo"?"demoScore":"score",scoredField=game.playMode==="demo"?"demoScoredQuestions":"scoredQuestions";
+        for(const[id,player]of Object.entries(latestPlayers)){const answer=latestAnswers[id],earned=answer&&answer.questionId===q.id&&answer.answer===q.correctAnswer?(Number(q.points)||1):0;await runTransaction(ref(db,`${roomRefPath}/players/${id}`),current=>{if(!current)return;const scored=current[scoredField]||{};if(scored[q.id])return;return{...current,[scoreField]:(Number(current[scoreField])||0)+earned,[scoredField]:{...scored,[q.id]:true}}})}
         await update(gameRef(),{status:"results",finishedAt:Date.now(),finalizingAt:null,finalizingBy:null});toast(reason==="all-answered"?"Iedereen heeft geantwoord! De uitslag is verwerkt.":"Antwoorden gecontroleerd en scores bijgewerkt!");
       }catch(e){try{const latest=(await get(gameRef())).val();if(latest?.status==="finalizing"&&latest.finalizingBy===userId)await update(gameRef(),{status:"question",finalizingAt:null,finalizingBy:null})}catch(_){}toast("Controleren mislukt: "+e.message)}
       finally{finalizing=false}

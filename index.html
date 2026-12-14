@@ -206,7 +206,7 @@
     function questionsForRound(roundId,mode=game.playMode||"full"){if(mode==="demo")return demoQuestionsForRound(roundId);return roundId==="remix"?REMIX_DATA:roundId==="fotos"?PHOTO_QUESTIONS:QUIZ_DATA.filter(q=>q.roundId===roundId)}
     function activeQuizQuestions(){const roundId=game.roundId||ACTIVE_ROUND_ID;return questionsForRound(roundId,game.playMode||"full")}
     function currentQuestion(){const active=activeQuizQuestions();return active.find(q=>q.id===game.questionId)||active[Number(game.questionIndex)||0]||active[0]}
-    function publicQuestion(q){return{id:q.id,type:q.type,roundId:q.roundId||ACTIVE_ROUND_ID,category:q.category,text:q.text,options:q.options,image:q.image,fields:q.fields?.map(x=>({key:x.key,label:x.label})),matches:q.matches?.map(x=>({key:x.key,label:x.label})),choices:q.choices}}
+    function publicQuestion(q){const out={id:q.id,type:q.type,roundId:q.roundId||ACTIVE_ROUND_ID,category:q.category,text:q.text};if(q.options!==undefined)out.options=q.options;if(q.image!==undefined)out.image=q.image;if(q.fields!==undefined)out.fields=q.fields.map(x=>({key:x.key,label:x.label}));if(q.matches!==undefined)out.matches=q.matches.map(x=>({key:x.key,label:x.label}));if(q.choices!==undefined)out.choices=q.choices;for(const key of Object.keys(out))if(out[key]===undefined)delete out[key];return out}
     function questionProgress(){const total=activeQuizQuestions().length;return`${Math.min(total,Math.max(1,(Number(game.questionIndex)||0)+1))} / ${total}`}
     function roundInfoText(round){
       const descriptions={

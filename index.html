@@ -175,7 +175,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, inMemoryPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getDatabase, ref, set, get, onValue, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 
     const $ = id => document.getElementById(id);
@@ -205,7 +205,6 @@
     let editorRoundId="oudnieuw",editingQuestionId=null,editorPreviewId=null,quizConfigLoaded=false,editingQuestionIsNew=false;
     let timerInterval=null,finalizing=false,toastTimer=null;
     const roomRef=()=>ref(db,roomRefPath),playersRef=()=>ref(db,`${roomRefPath}/players`),gameRef=()=>ref(db,`${roomRefPath}/game`),answersRef=()=>ref(db,`${roomRefPath}/answers`),kicksRef=()=>ref(db,`${roomRefPath}/kicks`),myKickRef=()=>ref(db,`${roomRefPath}/kicks/${myPlayerId}`),quizConfigRef=()=>ref(db,`${roomRefPath}/quizConfig`),soundsFishyPublicRef=()=>ref(db,`${roomRefPath}/soundsFishy/public`),soundsFishyRolesRef=()=>ref(db,`${roomRefPath}/soundsFishy/privateRoles`),mySoundsFishyRoleRef=()=>ref(db,`${roomRefPath}/soundsFishy/privateRoles/${myPlayerId}`);
-     function getPlayerSessionId(){let id=sessionStorage.getItem("pubquiz_player_session");if(!id){const token=globalThis.crypto?.randomUUID?.().replace(/-/g,"")||`${Date.now()}${Math.random().toString(36).slice(2)}`;id=`player_${token}`;sessionStorage.setItem("pubquiz_player_session",id)}return id}
     function roundQuestionCount(roundId){if(roundId==="remix")return Array.isArray(REMIX_DATA)?REMIX_DATA.length:0;if(roundId==="fotos")return Array.isArray(PHOTO_QUESTIONS)?PHOTO_QUESTIONS.length:0;return QUIZ_DATA.filter(q=>q.roundId===roundId).length}
     function demoQuestionsForRound(roundId){if(roundId==="remix")return REMIX_DATA.length?[REMIX_DATA[0]]:[];if(roundId==="fotos")return PHOTO_QUESTIONS.length?[PHOTO_QUESTIONS[0]]:[];const q=QUIZ_DATA.find(item=>item.roundId===roundId);return q?[q]:[]}
     function questionsForRound(roundId,mode=game.playMode||"full"){if(mode==="demo")return demoQuestionsForRound(roundId);return roundId==="remix"?REMIX_DATA:roundId==="fotos"?PHOTO_QUESTIONS:QUIZ_DATA.filter(q=>q.roundId===roundId)}
@@ -722,11 +721,12 @@ const show=$("fishyShowRole");if(show)show.addEventListener("click",()=>{fishyRo
     else{
       try{
         app=initializeApp(FIREBASE_CONFIG);auth=getAuth(app);db=getDatabase(app);
+        if(!isHost)await setPersistence(auth,inMemoryPersistence);
         onAuthStateChanged(auth,async user=>{
           if(!user){userId=null;myPlayerId=null;if(isHost)renderHostLogin();else signInAnonymously(auth).catch(e=>showSetupError("Anonieme aanmelding voor spelers is niet gelukt. Controleer of Anonymous Authentication in Firebase is ingeschakeld. Details: "+e.message));return}
           if(isHost&&user.isAnonymous){await signOut(auth);return}
           if(!isHost&&!user.isAnonymous){await signOut(auth);return}
-          userId=user.uid;myPlayerId=isHost?user.uid:getPlayerSessionId();
+          userId=user.uid;myPlayerId=user.uid;
           onValue(myKickRef(),snap=>{if(snap.exists()){kicked=true;render()}else{kicked=false;render()}});
           onValue(playersRef(),snap=>{players=snap.val()||{};render();maybeFinishWhenAllAnswered()});
           onValue(answersRef(),snap=>{answers=snap.val()||{};render();maybeFinishWhenAllAnswered()});

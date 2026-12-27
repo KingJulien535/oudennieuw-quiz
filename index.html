@@ -201,10 +201,11 @@
       return `<svg viewBox="0 0 100 100" role="img" aria-label="${a.name}" xmlns="http://www.w3.org/2000/svg"><g fill="${a.color}">${shapeMarkup[a.shape]}</g><g fill="none" stroke="#29243a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${eyes}${mouth}</g></svg>`;
     }
     let app,auth,db,userId,myPlayerId,roomData={},players={},answers={},game={status:"lobby"};
-    let selectedAvatar=0,selectedAnswer=null,kicked=false,myName=localStorage.getItem("pubquiz_player_name")||"";
+    let selectedAvatar=0,selectedAnswer=null,kicked=false,myName=sessionStorage.getItem("pubquiz_player_name")||"";
     let editorRoundId="oudnieuw",editingQuestionId=null,editorPreviewId=null,quizConfigLoaded=false,editingQuestionIsNew=false;
     let timerInterval=null,finalizing=false,toastTimer=null;
     const roomRef=()=>ref(db,roomRefPath),playersRef=()=>ref(db,`${roomRefPath}/players`),gameRef=()=>ref(db,`${roomRefPath}/game`),answersRef=()=>ref(db,`${roomRefPath}/answers`),kicksRef=()=>ref(db,`${roomRefPath}/kicks`),myKickRef=()=>ref(db,`${roomRefPath}/kicks/${myPlayerId}`),quizConfigRef=()=>ref(db,`${roomRefPath}/quizConfig`),soundsFishyPublicRef=()=>ref(db,`${roomRefPath}/soundsFishy/public`),soundsFishyRolesRef=()=>ref(db,`${roomRefPath}/soundsFishy/privateRoles`),mySoundsFishyRoleRef=()=>ref(db,`${roomRefPath}/soundsFishy/privateRoles/${myPlayerId}`);
+     function getPlayerSessionId(){let id=sessionStorage.getItem("pubquiz_player_session");if(!id){const token=globalThis.crypto?.randomUUID?.().replace(/-/g,"")||`${Date.now()}${Math.random().toString(36).slice(2)}`;id=`player_${token}`;sessionStorage.setItem("pubquiz_player_session",id)}return id}
     function roundQuestionCount(roundId){if(roundId==="remix")return Array.isArray(REMIX_DATA)?REMIX_DATA.length:0;if(roundId==="fotos")return Array.isArray(PHOTO_QUESTIONS)?PHOTO_QUESTIONS.length:0;return QUIZ_DATA.filter(q=>q.roundId===roundId).length}
     function demoQuestionsForRound(roundId){if(roundId==="remix")return REMIX_DATA.length?[REMIX_DATA[0]]:[];if(roundId==="fotos")return PHOTO_QUESTIONS.length?[PHOTO_QUESTIONS[0]]:[];const q=QUIZ_DATA.find(item=>item.roundId===roundId);return q?[q]:[]}
     function questionsForRound(roundId,mode=game.playMode||"full"){if(mode==="demo")return demoQuestionsForRound(roundId);return roundId==="remix"?REMIX_DATA:roundId==="fotos"?PHOTO_QUESTIONS:QUIZ_DATA.filter(q=>q.roundId===roundId)}
@@ -535,7 +536,7 @@ const show=$("fishyShowRole");if(show)show.addEventListener("click",()=>{fishyRo
       const me=players[myPlayerId];
       if(!me){
         setView(`<section class="hero"><div class="eyebrow">Welkom bij de party</div><h1>Maak je klaar voor een avond vol quizplezier ✨</h1><p class="lead">Kies je naam en je favoriete poppetje. Zodra je bent aangemeld, sta je in de gezamenlijke lobby.</p></section><section class="card stack"><div><label class="eyebrow" for="playerName">Jouw spelersnaam</label><input id="playerName" class="field" maxlength="18" placeholder="Bijv. Quizkampioen" value="${escapeHtml(myName)}" autocomplete="nickname"></div><div><div class="eyebrow">Kies jouw poppetje</div>${avatarGrid()}</div><button id="joinBtn" class="primary wide">Meedoen aan de quiz →</button><div class="tiny muted" style="text-align:center">Roomcode: <strong>${ROOM_CODE}</strong></div></section>`);
-        $("playerName").addEventListener("input",e=>{myName=e.target.value;localStorage.setItem("pubquiz_player_name",myName)});
+        $("playerName").addEventListener("input",e=>{myName=e.target.value;sessionStorage.setItem("pubquiz_player_name",myName)});
         document.querySelectorAll("[data-avatar]").forEach(b=>b.addEventListener("click",()=>{selectedAvatar=Number(b.dataset.avatar);renderPlayer()}));
         $("joinBtn").addEventListener("click",joinGame);return;
       }
@@ -582,7 +583,7 @@ const show=$("fishyShowRole");if(show)show.addEventListener("click",()=>{fishyRo
       return `<section class="podium-wrap"><h2 class="podium-title">🏆 Dit is de eindstand!</h2><div class="podium">${podium}</div></section>${rest.length?`<section class="card"><div class="section-head"><h3>De rest van de ranglijst</h3><span class="pill">${ranking.length} spelers</span></div><div class="final-rank-list">${others}</div></section>`:""}`;
     }
     function scoreboardHtml(){const list=orderedPlayers();if(!list.length)return'<div class="empty">Het scoreboard verschijnt zodra spelers meedoen.</div>';return`<div class="score-list">${list.map((p,i)=>`<div class="score-row ${p.id===myPlayerId?"me":""}"><div class="rank">${["🥇","🥈","🥉"][i]||`<span class="muted">${i+1}.</span>`}</div><div class="avatar">${avatarSvg(p.avatar||0)}</div><div class="name">${escapeHtml(p.name||"Speler")} ${p.id===myPlayerId?'<span class="tiny muted">(jij)</span>':""}</div><div class="score">${Number(p.score)||0} pt</div></div>`).join("")}</div>`}
-    async function joinGame(){const name=$("playerName").value.trim();if(name.length<2){toast("Vul een naam van minimaal 2 tekens in.");return}myName=name;localStorage.setItem("pubquiz_player_name",name);try{await set(ref(db,`${roomRefPath}/players/${myPlayerId}`),{name,avatar:selectedAvatar,score:0,joinedAt:Date.now()});toast("Je bent aangemeld!")}catch(e){toast("Aanmelden mislukt: "+e.message)}}
+    async function joinGame(){const name=$("playerName").value.trim();if(name.length<2){toast("Vul een naam van minimaal 2 tekens in.");return}myName=name;sessionStorage.setItem("pubquiz_player_name",name);try{await set(ref(db,`${roomRefPath}/players/${myPlayerId}`),{name,avatar:selectedAvatar,score:0,joinedAt:Date.now()});toast("Je bent aangemeld!")}catch(e){toast("Aanmelden mislukt: "+e.message)}}
     async function submitAnswer(value){if(answers[myPlayerId])return;if(game.status!=="question"||Date.now()>=Number(game.endsAt))return toast("De tijd is om!");try{await set(ref(db,`${roomRefPath}/answers/${myPlayerId}`),{answer:value,questionId:game.questionId,submittedAt:Date.now()});toast("Antwoord ontvangen!")}catch(e){toast("Antwoord versturen mislukt: "+e.message)}}
     function updatePlayerTimer(){if(game.status!=="question")return;const deadline=Number(game.endsAt)||Date.now(),seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000)),t=$("playerTimer"),bar=$("playerTimerBar");if(t)t.textContent=`${seconds}s`;if(bar)bar.style.width=`${Math.min(100,seconds/(Number(game.durationSeconds)||QUESTION_SECONDS)*100)}%`}
     function remixAnswerText(answer,key){return String(answer?.[key]||"").trim()}
@@ -725,7 +726,7 @@ const show=$("fishyShowRole");if(show)show.addEventListener("click",()=>{fishyRo
           if(!user){userId=null;myPlayerId=null;if(isHost)renderHostLogin();else signInAnonymously(auth).catch(e=>showSetupError("Anonieme aanmelding voor spelers is niet gelukt. Controleer of Anonymous Authentication in Firebase is ingeschakeld. Details: "+e.message));return}
           if(isHost&&user.isAnonymous){await signOut(auth);return}
           if(!isHost&&!user.isAnonymous){await signOut(auth);return}
-          userId=user.uid;myPlayerId=user.uid;
+          userId=user.uid;myPlayerId=isHost?user.uid:getPlayerSessionId();
           onValue(myKickRef(),snap=>{if(snap.exists()){kicked=true;render()}else{kicked=false;render()}});
           onValue(playersRef(),snap=>{players=snap.val()||{};render();maybeFinishWhenAllAnswered()});
           onValue(answersRef(),snap=>{answers=snap.val()||{};render();maybeFinishWhenAllAnswered()});

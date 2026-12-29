@@ -728,8 +728,8 @@ const show=$("fishyShowRole");if(show)show.addEventListener("click",()=>{fishyRo
           if(!isHost&&!user.isAnonymous){await signOut(auth);return}
           userId=user.uid;myPlayerId=user.uid;
           onValue(myKickRef(),snap=>{if(snap.exists()){kicked=true;render()}else{kicked=false;render()}});
-          onValue(playersRef(),snap=>{players=snap.val()||{};render();maybeFinishWhenAllAnswered()});
-          onValue(answersRef(),snap=>{answers=snap.val()||{};render();maybeFinishWhenAllAnswered()});
+          onValue(playersRef(),snap=>{players=snap.val()||{};if(isHost||game.status!=="question")render();maybeFinishWhenAllAnswered()});
+          onValue(answersRef(),snap=>{const previousOwnAnswer=answers[myPlayerId]||null;answers=snap.val()||{};const ownAnswerChanged=JSON.stringify(previousOwnAnswer)!==JSON.stringify(answers[myPlayerId]||null);if(isHost||ownAnswerChanged)render();maybeFinishWhenAllAnswered()});
           onValue(quizConfigRef(),snap=>loadQuizConfig(snap));
           onValue(soundsFishyPublicRef(),snap=>{soundsFishyState=snap.val()||{status:"lobby"};render()});
           onValue(mySoundsFishyRoleRef(),snap=>{const next=snap.val();if(next?.questionIndex!==fishyPrivateRole?.questionIndex||next?.sessionId!==fishyPrivateRole?.sessionId)fishyRoleOpened=false;fishyPrivateRole=next;render()});
